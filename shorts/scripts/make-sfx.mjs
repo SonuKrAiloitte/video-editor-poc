@@ -1,0 +1,62 @@
+// Writes public/sfx.wav: quiet, fully synthesised effects (nothing sampled, nothing to license).
+// Cut times come from src/scenes.json, so they follow the edit.
+import { readFileSync, writeFileSync } from "node:fs";
+
+const url = (p) => new URL(p, import.meta.url);
+const { fps, durationInFrames, scenes } = JSON.parse(readFileSync(url("../src/scenes.json")));
+const SR = 48000;
+const out = new Float32Array(Math.round((durationInFrames / fps) * SR));
+
+let seed = 7;
+const noise = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+/** Adds `len` seconds of fn(t) starting at `at` seconds. */
+const add = (at, len, fn) => {
+  const s = Math.round(at * SR);
+  for (let i = 0; i < len * SR && s + i < out.length; i++) if (s + i >= 0) out[s + i] += fn(i / SR);
+};
+const lowpass = (hz) => {
+  let y = 0;
+  return (x) => (y += (1 - Math.exp((-2 * Math.PI * hz) / SR)) * (x - y));
+};
+const T = Math.PI * 2;
+const whoosh = (at) => {
+  const f = lowpass(1500);
+  add(at - 0.14, 0.32, (t) => f(noise()) * Math.sin((Math.PI * t) / 0.32) ** 2 * 0.3);
+};
+const thud = (at, g = 0.5) => add(at, 0.5, (t) => Math.sin(T * (48 * t + 5 * (1 - Math.exp(-t * 26)))) * Math.exp(-t * 9) * g);
+const tap = (at) => {
+  thud(at, 0.2);
+  add(at, 0.09, (t) => noise() * Math.exp(-t * 90) * 0.14);
+};
+const clink = (at) => [2140, 3480, 5230].forEach((hz, i) => add(at, 0.6, (t) => Math.sin(T * hz * t) * Math.exp(-t * (9 + i * 5)) * (0.07 / (i + 1))));
+const at = (name) => scenes.find((s) => s.visual === name).from / fps;
+
+// Room tone.
+const room = lowpass(240);
+add(0, durationInFrames / fps, () => room(noise()) * 0.035);
+for (const s of scenes.slice(1)) whoosh(s.from / fps);
+thud(at("tubeStop"), 0.75);
+{
+  const lo = lowpass(7000), hi = lowpass(1800), end = scenes.find((s) => s.visual === "tawa"), len = (end.to - end.from) / fps;
+  add(at("tawa"), len, (t) => {
+    const n = lo(noise());
+    return (n - hi(n)) * 0.13 * Math.min(1, t * 6, (len - t) * 6) * (0.8 + 0.2 * Math.sin(T * 5 * t));
+  });
+}
+clink(at("chai") + 13 / fps);
+{
+  const f = lowpass(900);
+  add(at("chai") + 12 / fps, 0.7, (t) => f(noise()) * Math.exp(-t * 5) * 0.3);
+}
+for (const f of [8, 30, 50, 68]) tap(at("remedies") + (f + 3) / fps);
+clink(at("remedies") + 33 / fps);
+
+const peak = out.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+const gain = Math.min(1, 0.7 / peak);
+const buf = Buffer.alloc(44 + out.length * 2);
+buf.write("RIFF", 0); buf.writeUInt32LE(36 + out.length * 2, 4); buf.write("WAVEfmt ", 8);
+buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24);
+buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(out.length * 2, 40);
+out.forEach((x, i) => buf.writeInt16LE(Math.round(x * gain * 32767), 44 + i * 2));
+writeFileSync(url("../public/sfx.wav"), buf);
+console.log(`sfx.wav: ${(out.length / SR).toFixed(1)}s, peak ${(peak * gain).toFixed(2)}`);

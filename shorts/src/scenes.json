@@ -1,0 +1,14 @@
+{
+  "title": "Jalne par toothpaste lagana sahi hai?",
+  "fps": 30,
+  "durationInFrames": 450,
+  "scenes": [
+    { "from": 0, "to": 66, "visual": "tube", "wall": "#1f5a5c", "small": "हाथ जला?", "big": "टूथपेस्ट!", "accent": "#ffffff", "say": "हाथ जला, और आप टूथपेस्ट लेने भागे?" },
+    { "from": 66, "to": 108, "visual": "tubeStop", "wall": "#8f1f1a", "small": "एक मिनट", "big": "रुकिए", "accent": "#ffd23f", "say": "रुकिए।" },
+    { "from": 108, "to": 165, "visual": "blob", "wall": "#1f5a5c", "small": "यहीं होती है", "big": "बड़ी गलती", "accent": "#ff6b4a", "say": "यहीं सबसे बड़ी गलती होती है।" },
+    { "from": 165, "to": 225, "visual": "tawa", "wall": "#b0532c", "small": "रोटी सेंकते हुए", "big": "तवा छू गया", "accent": "#ffd23f", "say": "रोटी सेंकते हुए तवा छू गया," },
+    { "from": 225, "to": 273, "visual": "chai", "wall": "#27506e", "small": "या फिर", "big": "चाय गिर गई", "accent": "#ffb35c", "say": "या चाय गिर गई।" },
+    { "from": 273, "to": 324, "visual": "doctor", "wall": "#1f5a5c", "small": "घर में हर कोई", "big": "डॉक्टर!", "accent": "#7df0d2", "say": "घर में हर कोई डॉक्टर बन जाता है।" },
+    { "from": 324, "to": 450, "visual": "remedies", "wall": "#b0532c", "small": "किसकी सुनें?", "big": "सही क्या है?", "accent": "#ffd23f", "say": "कोई बोलेगा टूथपेस्ट, कोई हल्दी, कोई तेल, कोई बर्फ।" }
+  ]
+}
