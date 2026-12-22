@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fontsource/baloo-2": "^5.3.1",
-    "@fontsource/mukta": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@remotion/cli": "4.0.551",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

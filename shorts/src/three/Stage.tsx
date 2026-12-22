@@ -6,6 +6,9 @@ import { fontsReady } from "../fonts";
 import { counterTop, wallTexture } from "./textures";
 import { visuals, type VisualName } from "./visuals";
 
+/** Moves the whole 3D picture down (px), leaving clear wall behind the title. */
+export const PICTURE_SHIFT = 130;
+
 interface World {
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
@@ -52,6 +55,7 @@ function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string
   scene.add(key, key.target, fill);
 
   const camera = new THREE.PerspectiveCamera(30, w / h, 0.1, 60);
+  camera.setViewOffset(w, h, 0, -PICTURE_SHIFT, w, h);
   const update = visuals[visual]({ scene, camera });
   return { renderer, scene, camera, update };
 }

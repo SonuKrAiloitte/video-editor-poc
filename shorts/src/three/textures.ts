@@ -37,11 +37,11 @@ export const wallTexture = (color: string) =>
     c.fillStyle = color;
     c.fillRect(0, 0, 1536, 1152);
     for (let i = 0; i < 260; i++) blotch(c, r() * 1536, r() * 1152, 40 + r() * 150, r() > 0.5 ? "255,235,205" : "0,0,0", 0.02 + r() * 0.05);
-    for (let i = 0; i < 1100; i++) {
-      c.fillStyle = r() > 0.5 ? "rgba(255,240,220,.03)" : "rgba(0,0,0,.035)";
+    for (let i = 0; i < 350; i++) {
+      c.fillStyle = r() > 0.5 ? "rgba(255,240,220,.018)" : "rgba(0,0,0,.02)";
       c.fillRect(r() * 1536, r() * 1152, 1 + r() * 3, 20 + r() * 110);
     }
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 14; i++) {
       c.fillStyle = `rgba(235,220,195,${0.08 + r() * 0.2})`;
       c.beginPath();
       c.ellipse(r() * 1536, r() * 1152, 1 + r() * 5, 1 + r() * 3, r() * 3, 0, 7);
