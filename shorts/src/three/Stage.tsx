@@ -18,14 +18,14 @@ function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = 0.42;
 
   // The set: a painted kitchen wall behind a stone counter.
   const back = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ map: wallTexture(wall), roughness: 0.92 }));
@@ -39,7 +39,7 @@ function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string
   scene.add(back, top);
 
   // Window light from the left, with a weak warm fill.
-  const key = new THREE.SpotLight("#fff0d8", 520, 0, 0.5, 0.7, 2);
+  const key = new THREE.SpotLight("#ffecd0", 370, 0, 0.5, 0.7, 2);
   key.position.set(-6, 9.5, 6.5);
   key.target.position.set(0, 0.8, 0);
   key.castShadow = true;

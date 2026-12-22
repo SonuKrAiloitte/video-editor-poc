@@ -17,7 +17,7 @@ export const steel = (color = "#d5d4d0") =>
 /** Toothpaste tube standing for itself along +x: round at the nozzle (x = 0), flat at the crimp. */
 export function toothpasteTube() {
   const L = 3.1, U = 80, V = 40;
-  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const pos: number[] = [], idx: number[] = [];
   for (let i = 0; i <= V; i++) {
     const s = i / V;
     const flat = Math.pow(s, 1.5);
@@ -27,8 +27,6 @@ export function toothpasteTube() {
       // A couple of finger dents, so it does not look factory fresh.
       const dent = 1 - 0.13 * Math.exp(-((s - 0.45) ** 2) / 0.012) * Math.max(0, Math.sin(a)) - 0.08 * Math.exp(-((s - 0.72) ** 2) / 0.006) * Math.max(0, Math.cos(a - 0.9));
       pos.push(-s * L, Math.sin(a) * ry * dent, Math.cos(a) * rz * dent);
-      uv.push(1 - s, 0);
-      uv[uv.length - 1] = ((j / U) * 2 + 0.25) % 1.00001;
       if (i < V && j < U) {
         const k = i * (U + 1) + j;
         idx.push(k, k + U + 1, k + 1, k + 1, k + U + 1, k + U + 2);
@@ -67,24 +65,27 @@ export function pasteRope(points: THREE.Vector3[], radius = 0.13) {
   const tip = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.03, 24, 16), mesh.material);
   tip.castShadow = true;
   const curve = new THREE.CatmullRomCurve3(points);
-  const group = new THREE.Group().add(mesh, tip);
+  const start = tip.clone();
+  start.position.copy(points[0]!);
+  const group = new THREE.Group().add(mesh, tip, start);
   return {
     group,
     grow: (p: number) => {
       const rings = Math.max(1, Math.floor(p * 220));
       geo.setDrawRange(0, Math.min(n, rings * 20 * 6));
-      tip.position.copy(curve.getPoint(rings / 220));
+      tip.position.copy(curve.getPointAt(rings / 220));
     },
   };
 }
 
-export function pasteSwirl() {
+/** Zigzag of paste squeezed flat on the counter. */
+export function pasteZigzag() {
   const pts: THREE.Vector3[] = [];
-  for (let i = 0; i <= 150; i++) {
-    const s = i / 150, a = s * Math.PI * 7.2, r = 0.95 * Math.pow(1 - s, 0.8);
-    pts.push(new THREE.Vector3(Math.cos(a) * r, 0.2 + s * 0.95 + (s > 0.95 ? (s - 0.95) * 5 : 0), Math.sin(a) * r));
+  for (let i = 0; i <= 120; i++) {
+    const s = i / 120;
+    pts.push(new THREE.Vector3(-1.15 + s * 2.3, 0.15 + 0.02 * Math.sin(s * 40), Math.sin(s * Math.PI * 7) * (0.5 - 0.12 * s)));
   }
-  return pasteRope(pts, 0.235);
+  return pasteRope(pts, 0.16);
 }
 
 export function tawa() {
@@ -99,8 +100,6 @@ export function tawa() {
   handle.rotation.set(0, -0.36, 0.09);
   g.add(pan, rim, handle);
 
-  const geo = new THREE.CylinderGeometry(1.08, 1.08, 0.05, 96, 1);
-  const top = new THREE.CircleGeometry(1.08, 96);
   // Puffed, uneven surface.
   const disc = new THREE.RingGeometry(0.001, 1.08, 96, 24);
   const p = disc.attributes.position as THREE.BufferAttribute;
@@ -110,8 +109,6 @@ export function tawa() {
     p.setXYZ(i, x * wob, y * wob, (1 - r ** 4) * (0.1 + 0.05 * Math.sin(x * 5 + 1) * Math.cos(y * 4) + 0.08 * Math.exp(-((x - 0.3) ** 2 + (y - 0.2) ** 2) * 6)));
   }
   disc.computeVertexNormals();
-  top.dispose();
-  geo.dispose();
   const roti = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ map: rotiTexture(), roughness: 0.88, side: THREE.DoubleSide }));
   roti.rotation.x = -Math.PI / 2;
   roti.position.y = 0.075;
@@ -139,8 +136,8 @@ export function burner() {
   }
   shadowed(g);
   const flames: THREE.Mesh[] = [];
-  const outer = new THREE.MeshBasicMaterial({ color: "#2f7dff", transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false });
-  const inner = new THREE.MeshBasicMaterial({ color: "#a8dcff", transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+  const outer = new THREE.MeshBasicMaterial({ color: "#1557e0", transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false });
+  const inner = new THREE.MeshBasicMaterial({ color: "#5fb4ff", transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false });
   for (let i = 0; i < 30; i++) {
     const a = (i / 30) * Math.PI * 2;
     for (const [m, r, h] of [[outer, 0.085, 0.46], [inner, 0.04, 0.22]] as const) {
@@ -153,14 +150,14 @@ export function burner() {
       g.add(f);
     }
   }
-  const glow = new THREE.PointLight("#4d8dff", 9, 5);
+  const glow = new THREE.PointLight("#4d8dff", 1.2, 4);
   glow.position.y = 0.75;
   g.add(glow);
   return {
     group: g,
     flicker: (frame: number) => {
       for (const f of flames) f.scale.y = 0.88 + 0.16 * Math.sin(frame * 0.9 + f.userData.i * 2.1) + 0.07 * Math.sin(frame * 2.1 + f.userData.i);
-      glow.intensity = 9 + Math.sin(frame * 1.3) * 1.2;
+      glow.intensity = 1.2 + Math.sin(frame * 1.3) * 0.2;
     },
   };
 }
@@ -196,12 +193,11 @@ export function chaiGlass() {
     p.setXYZ(i, x * k, y, z * k);
   }
   outer.computeVertexNormals();
-  const glass = new THREE.Mesh(outer, new THREE.MeshPhysicalMaterial({ color: "#f3fbf8", transparent: true, opacity: 0.3, roughness: 0.04, clearcoat: 1, envMapIntensity: 2.4, side: THREE.DoubleSide, depthWrite: false }));
-  glass.castShadow = true;
+  const glass = new THREE.Mesh(outer, new THREE.MeshPhysicalMaterial({ color: "#f4fffb", transmission: 1, thickness: 0.18, ior: 1.45, roughness: 0.03, envMapIntensity: 2.2 }));
   return glass;
 }
 
-export const chaiMat = () => new THREE.MeshPhysicalMaterial({ color: "#a65a22", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.2 });
+export const chaiMat = () => new THREE.MeshPhysicalMaterial({ color: "#85552f", roughness: 0.16, clearcoat: 0.8, clearcoatRoughness: 0.05, envMapIntensity: 0.8 });
 
 export function puddle(seed: string) {
   const r = rng(seed), k = Array.from({ length: 5 }, () => r() * 6.28);
@@ -241,7 +237,7 @@ export function mound(color: string, seed: string, radius = 0.45, h = 0.3) {
 export function masalaDabba() {
   const g = new THREE.Group(), s = steel();
   g.add(shadowed(lathe([[0, 0.02], [1.55, 0.02], [1.6, 0.07], [1.6, 0.66], [1.64, 0.68], [1.64, 0.71], [1.56, 0.71], [1.56, 0.1], [0, 0.08]], s, 128)));
-  const spices = ["#d9920f", "#9c1f10", "#6b4423", "#a8894f", "#2b1d14", "#c25a1a", "#7f7a35"];
+  const spices = ["#c47a04", "#8a1a0c", "#6b4423", "#a8894f", "#2b1d14", "#c25a1a", "#7f7a35"];
   spices.forEach((c, i) => {
     const a = (i / 6) * Math.PI * 2;
     const k = new THREE.Group().add(katori(s), Object.assign(mound(c, `sp${i}`, 0.44, 0.22)));
@@ -280,8 +276,8 @@ export function stethoscope() {
 
 export function oilBottle() {
   const g = new THREE.Group();
-  const oil = lathe([[0, 0.05], [0.36, 0.05], [0.4, 0.1], [0.4, 1.0], [0.3, 1.2], [0, 1.2]], new THREE.MeshPhysicalMaterial({ color: "#d99a12", roughness: 0.1, clearcoat: 1, emissive: "#7a4a00", emissiveIntensity: 0.35 }));
-  const shell = lathe([[0, 0], [0.4, 0], [0.45, 0.06], [0.45, 1.04], [0.4, 1.17], [0.18, 1.42], [0.17, 1.6]], new THREE.MeshPhysicalMaterial({ color: "#fff6d8", transparent: true, opacity: 0.24, roughness: 0.05, clearcoat: 1, envMapIntensity: 2, depthWrite: false }));
+  const oil = lathe([[0, 0.05], [0.36, 0.05], [0.4, 0.1], [0.4, 1.0], [0.3, 1.2], [0, 1.2]], new THREE.MeshPhysicalMaterial({ color: "#c07c04", roughness: 0.12, clearcoat: 1, emissive: "#6a3a00", emissiveIntensity: 0.25 }));
+  const shell = lathe([[0, 0], [0.4, 0], [0.45, 0.06], [0.45, 1.04], [0.4, 1.17], [0.18, 1.42], [0.17, 1.6]], new THREE.MeshPhysicalMaterial({ color: "#fff0c0", transparent: true, opacity: 0.13, roughness: 0.05, clearcoat: 1, envMapIntensity: 2, depthWrite: false }));
   const label = new THREE.Mesh(new THREE.CylinderGeometry(0.456, 0.456, 0.56, 96, 1, true), new THREE.MeshStandardMaterial({ map: oilLabel(), roughness: 0.65 }));
   label.position.y = 0.56;
   label.rotation.y = Math.PI / 2;
@@ -293,7 +289,7 @@ export function oilBottle() {
 
 export function iceCubes() {
   const g = new THREE.Group();
-  const mat = new THREE.MeshPhysicalMaterial({ color: "#cfeaf5", transparent: true, opacity: 0.56, roughness: 0.09, clearcoat: 1, envMapIntensity: 2.2 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: "#eaf8ff", transmission: 0.62, thickness: 0.5, ior: 1.31, roughness: 0.14, envMapIntensity: 2.4 });
   const core = new THREE.MeshStandardMaterial({ color: "#ffffff", transparent: true, opacity: 0.42, roughness: 1 });
   const at: [number, number, number, number, number][] = [[-0.36, 0.3, 0.2, 0.2, 0], [0.36, 0.3, 0.1, -0.4, 0], [-0.02, 0.29, -0.42, 0.7, 0], [0.02, 0.83, -0.02, 0.5, 0.22]];
   at.forEach(([x, y, z, ry, rz], i) => {

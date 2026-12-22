@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Easing, interpolate, spring } from "remotion";
-import { burner, chaiGlass, chaiMat, iceCubes, katori, masalaDabba, mound, oilBottle, pasteRope, pasteSwirl, puddle, smoke, stethoscope, tawa, toothpasteTube } from "./props";
+import { burner, chaiGlass, chaiMat, iceCubes, katori, masalaDabba, mound, oilBottle, pasteRope, pasteZigzag, puddle, smoke, stethoscope, tawa, toothpasteTube } from "./props";
 
 interface Ctx {
   scene: THREE.Scene;
@@ -20,16 +20,15 @@ const look = (c: THREE.PerspectiveCamera, p: THREE.Vector3, t: THREE.Vector3) =>
 /** Tube held at an angle, paste falling in a coil on the counter. */
 const tubeSet = (scene: THREE.Scene) => {
   const tube = toothpasteTube();
-  tube.scale.setScalar(1.02);
-  tube.position.set(0.42, 1.55, 0);
-  tube.rotation.set(0.12, 0.18, -0.88);
-  const mouth = tube.localToWorld(v(0.42, 0, 0));
+  tube.scale.setScalar(0.82);
+  tube.position.set(0.45, 1.2, 0);
+  tube.rotation.set(0.12, 0.2, -0.56);
   tube.updateMatrixWorld();
-  mouth.copy(v(0.42, 0, 0).applyMatrix4(tube.matrixWorld));
+  const mouth = tube.localToWorld(v(0.42, 0, 0));
   const pts = [mouth, mouth.clone().add(v(0.09, -0.14, 0)), v(mouth.x + 0.13, mouth.y * 0.55, 0.02)];
   for (let i = 0; i <= 44; i++) {
     const s = i / 44, a = s * Math.PI * 5.2;
-    const r = 0.36 * (1 - s * 0.4);
+    const r = 0.3 * (1 - s * 0.4);
     pts.push(v(mouth.x + 0.1 + Math.cos(a) * r, 0.13 + s * 0.24, Math.sin(a) * r + 0.05));
   }
   const paste = pasteRope(pts, 0.125);
@@ -45,23 +44,27 @@ const tube: Visual = ({ scene, camera }) => {
     tube.position.y = y0 + (1 - drop) * 2.2;
     paste.group.visible = f > 12;
     paste.grow(ramp(f, 12, 64, 0, 1, Easing.linear));
-    look(camera, v(-0.5 + f * 0.007, 2.9, 11.4 - f * 0.019), v(-0.25, 1.75, 0));
+    look(camera, v(-0.5 + f * 0.007, 3.1, 11.2 - f * 0.019), v(-0.25, 1.0, 0));
   };
 };
 
 const tubeStop: Visual = ({ scene, camera }) => {
   const { paste } = tubeSet(scene);
   paste.grow(1);
-  return (f) => look(camera, v(0.1, 2.5, 8.9 - f * 0.008), v(-0.1, 1.75, 0));
+  return (f) => look(camera, v(0.05, 2.9, 9.6 - f * 0.008), v(-0.2, 1.0, 0));
 };
 
 const blob: Visual = ({ scene, camera }) => {
-  const s = pasteSwirl();
-  scene.add(s.group);
+  const s = pasteZigzag(), tube = toothpasteTube();
+  tube.scale.setScalar(0.72);
+  tube.position.set(0.75, 0.37, -1.7);
+  tube.rotation.set(0.1, 0.16, 0.13);
+  s.group.scale.setScalar(0.82);
+  scene.add(s.group, tube);
   s.grow(1);
   return (f) => {
     const a = -0.35 + f * 0.006;
-    look(camera, v(Math.sin(a) * 7, 4.4 - f * 0.012, Math.cos(a) * 7), v(0, 0.75, 0));
+    look(camera, v(Math.sin(a) * 7.4, 6.2 - f * 0.012, Math.cos(a) * 7.4), v(0, 0.1, -0.2));
   };
 };
 
@@ -74,7 +77,7 @@ const tawaScene: Visual = ({ scene, camera }) => {
     b.flicker(f);
     sm.drift(f + 40, 0.17);
     t.roti.scale.z = 1 + ramp(f, 8, 55, 0, 0.9);
-    look(camera, v(0.7 - f * 0.011, 4.35, 9.1 - f * 0.016), v(0.15, 1.15, 0));
+    look(camera, v(0.7 - f * 0.011, 4.5, 10.6 - f * 0.018), v(0.15, 0.85, 0));
   };
 };
 
@@ -102,8 +105,9 @@ const chai: Visual = ({ scene, camera }) => {
     const settle = f > 13 ? Math.sin((f - 13) * 0.9) * 0.07 * Math.exp(-(f - 13) * 0.16) : 0;
     pivot.rotation.z = -tip * 1.49 + Math.abs(settle);
     pivot.position.y = 0.02 * tip;
-    const left = 1 - ramp(f, 9, 22, 0, 0.8);
-    fluid.scale.set(left < 0.6 ? 0.8 : 1, left, left < 0.6 ? 0.8 : 1);
+    const left = 1 - ramp(f, 8, 15, 0, 0.97);
+    fluid.visible = left > 0.05;
+    fluid.scale.set(0.96, left, 0.96);
     fluid.position.y = 0.1 + 0.5 * left;
     const grow = ramp(f, 11, 40, 0.001, 1, Easing.out(Easing.cubic));
     pool.scale.set(1.55 * grow, 1, 1.45 * grow);
@@ -114,38 +118,38 @@ const chai: Visual = ({ scene, camera }) => {
       d.position.set(1.2 + Math.cos(a) * s * Math.min(t, 0.5), Math.max(0.02, 0.3 + (2 + ((i * 3) % 4) * 0.5) * t - 7 * t * t), Math.sin(a) * s * Math.min(t, 0.5) + 0.2);
     });
     sm.drift(f, 0.2 * ramp(f, 12, 24));
-    look(camera, v(0.35, 3.3, 9.6 - f * 0.02), v(0.42, 0.95, 0));
+    look(camera, v(0.0, 3.9, 10.4 - f * 0.02), v(0.1, 0.45, 0));
   };
 };
 
 const doctor: Visual = ({ scene, camera }) => {
   const g = new THREE.Group().add(masalaDabba(), stethoscope());
-  g.scale.setScalar(0.84);
-  g.position.x = 0.12;
+  g.scale.setScalar(0.76);
+  g.position.x = 0.14;
   scene.add(g);
   return (f) => {
     g.rotation.y = -0.16 + f * 0.0045;
-    look(camera, v(0, 5.2, 9.7 - f * 0.018), v(0, 0.95, 0));
+    look(camera, v(0, 5.2, 9.9 - f * 0.018), v(0, 0.8, 0));
   };
 };
 
 const remedies: Visual = ({ scene, camera }) => {
   const t = toothpasteTube();
-  t.scale.setScalar(0.56);
+  t.scale.setScalar(0.44);
   t.rotation.set(0.2, 0.22, 0.1);
   const tubeG = new THREE.Group().add(t);
-  t.position.set(0.8, 0.29, 0);
-  const haldi = new THREE.Group().add(katori(), mound("#e0950c", "haldi", 0.46, 0.34));
+  t.position.set(0.62, 0.23, 0);
+  const haldi = new THREE.Group().add(katori(), mound("#c97f04", "haldi", 0.46, 0.34));
   haldi.children[1]!.position.y = 0.32;
-  haldi.scale.setScalar(1.25);
+  haldi.scale.setScalar(1.12);
   const oil = oilBottle(), ice = iceCubes();
-  oil.scale.setScalar(0.86);
-  ice.scale.setScalar(0.84);
+  oil.scale.setScalar(0.72);
+  ice.scale.setScalar(0.78);
   const items: [THREE.Object3D, number, number, number][] = [
-    [tubeG, -0.92, -1.35, 8],
-    [haldi, 0.92, -1.35, 30],
-    [oil, -0.92, 1.35, 50],
-    [ice, 0.92, 1.35, 68],
+    [tubeG, -0.85, -1.0, 8],
+    [haldi, 0.9, -1.0, 30],
+    [oil, -0.85, 1.6, 50],
+    [ice, 0.88, 1.5, 68],
   ];
   for (const [o, x, z] of items) {
     o.position.set(x, 0, z);
@@ -156,7 +160,7 @@ const remedies: Visual = ({ scene, camera }) => {
       o.visible = f >= at - 4;
       o.position.y = interpolate(f, [at - 4, at + 3, at + 6, at + 9], [2.6, 0, 0.1, 0], clamp);
     }
-    look(camera, v(0, 7.4, 9.0 - f * 0.005), v(0, 0.35, 0.05));
+    look(camera, v(0, 8.2, 8.8 - f * 0.005), v(0, 0, 0.12));
   };
 };
 

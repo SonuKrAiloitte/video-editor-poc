@@ -30,7 +30,7 @@ const Caption: React.FC<{ scene: Scene }> = ({ scene }) => {
   const words = scene.say.split(" ");
   const active = Math.min(words.length - 1, Math.floor((frame / ((scene.to - scene.from) * 0.88)) * words.length));
   return (
-    <div style={{ position: "absolute", left: 90, right: 150, top: 1440, textAlign: "center", fontFamily: "Mukta", fontWeight: 700, fontSize: 56, lineHeight: 1.35 }}>
+    <div style={{ position: "absolute", left: 90, right: 150, top: 1500, textAlign: "center", fontFamily: "Mukta", fontWeight: 700, fontSize: 56, lineHeight: 1.35 }}>
       <span style={{ background: "rgba(18,12,8,.74)", color: "#fff6e6", padding: "6px 24px", borderRadius: 14, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>
         {words.map((w, i) => (
           <span key={i} style={{ color: i === active ? "#ffd23f" : undefined }}>{w}{i < words.length - 1 ? " " : ""}</span>
@@ -54,10 +54,10 @@ const Strokes: React.FC<{ paths: string[]; start: number; width?: number; each?:
 };
 
 const LABELS = [
-  { t: "टूथपेस्ट", x: 285, y: 905 },
-  { t: "हल्दी", x: 790, y: 905 },
-  { t: "तेल", x: 285, y: 1335 },
-  { t: "बर्फ", x: 790, y: 1335 },
+  { t: "टूथपेस्ट", x: 285, y: 872 },
+  { t: "हल्दी", x: 790, y: 872 },
+  { t: "तेल", x: 285, y: 1405 },
+  { t: "बर्फ", x: 790, y: 1405 },
 ];
 export const REMEDY_AT = [8, 30, 50, 68];
 
@@ -83,8 +83,8 @@ const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => {
         <Stage visual={scene.visual as VisualName} wall={scene.wall} />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,0) 34%, rgba(0,0,0,0) 72%, rgba(0,0,0,.45))" }} />
-      {scene.visual === "tubeStop" && <Strokes start={6} width={34} paths={["M250 720 C450 900 640 1080 830 1290", "M840 710 C660 890 450 1090 240 1300"]} />}
-      {scene.visual === "blob" && <Strokes start={16} width={18} each={16} paths={["M800 830 C600 700 260 760 225 1000 C200 1250 480 1340 700 1290 C930 1230 930 900 720 800"]} />}
+      {scene.visual === "tubeStop" && <Strokes start={6} width={34} paths={["M260 690 C450 860 640 1030 830 1230", "M840 680 C660 850 450 1040 250 1240"]} />}
+      {scene.visual === "blob" && <Strokes start={16} width={18} each={16} paths={["M880 850 C680 730 190 760 120 980 C70 1190 420 1270 680 1240 C1010 1200 1030 900 760 800"]} />}
       {scene.visual === "remedies" && <Labels />}
       <Title scene={scene} />
       <Caption scene={scene} />
