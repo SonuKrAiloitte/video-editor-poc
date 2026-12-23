@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { Easing, interpolate, spring } from "remotion";
 import { burner, chaiGlass, chaiMat, iceCubes, katori, masalaDabba, mound, oilBottle, pasteRope, pasteZigzag, puddle, smoke, stethoscope, tawa, toothpasteTube } from "./props";
 
+import { skinBlock } from "./skin";
+
 interface Ctx {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
@@ -190,6 +192,19 @@ const banner: Visual = ({ scene, camera }) => {
   return () => look(camera, v(0, 2.7, 12.2), v(0, 0.62, 0));
 };
 
+/** Cutaway model of skin with heat held in under the toothpaste. */
+const skin: Visual = ({ scene, camera }) => {
+  const s = skinBlock();
+  s.group.position.y = 0.26;
+  s.group.rotation.y = -0.5;
+  s.group.scale.setScalar(0.66);
+  scene.add(s.group);
+  return (f) => {
+    s.heat(1 + 0.12 * Math.sin(f * 0.16));
+    look(camera, v(0, 4.6, 10.4 - f * 0.015), v(0, 0.75, 0));
+  };
+};
+
 export const visuals = {
-  banner, tube, tubeStop, blob, tawa: tawaScene, chai, doctor, remedies } satisfies Record<string, Visual>;
+  banner, skin, tube, tubeStop, blob, tawa: tawaScene, chai, doctor, remedies } satisfies Record<string, Visual>;
 export type VisualName = keyof typeof visuals;

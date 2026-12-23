@@ -16,6 +16,7 @@ If Chrome Headless Shell is already installed, set `CHROME_PATH` to use it; othe
 | `src/Short.tsx` | Titles, marker strokes, film grain |
 | `src/three/visuals.ts` | What moves in each scene, and the camera |
 | `src/three/props.ts`, `textures.ts` | The 3D props and their painted textures |
+| `src/three/skin.ts` | Skin cutaway diorama; preview it as the `SkinTest` composition |
 | `scripts/make-sfx.mjs` | Synthesised sound effects, timed from `scenes.json` |
 | `brand/` | Channel logo (`node scripts/make-brand.mjs`) and banner (`npm run banner`) |
 

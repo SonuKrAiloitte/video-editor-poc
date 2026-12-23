@@ -8,7 +8,7 @@ type Scene = (typeof data.scenes)[number];
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /** Two-line English title; the voice is Hindi. The small line lands first, the big one follows. */
-const Title: React.FC<{ title: Scene["titles"][number]; still: boolean }> = ({ title, still }) => {
+export const Title: React.FC<{ title: Scene["titles"][number]; still: boolean }> = ({ title, still }) => {
   const frame = useCurrentFrame() - title.at;
   const { fps } = useVideoConfig();
   const line = (delay: number) => {
