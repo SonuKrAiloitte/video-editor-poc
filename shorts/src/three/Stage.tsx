@@ -16,7 +16,7 @@ interface World {
   update: (frame: number) => void;
 }
 
-function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string, w: number, h: number): World {
+function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string, w: number, h: number, shift: number): World {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1);
   renderer.setSize(w, h, false);
@@ -55,12 +55,12 @@ function createWorld(canvas: HTMLCanvasElement, visual: VisualName, wall: string
   scene.add(key, key.target, fill);
 
   const camera = new THREE.PerspectiveCamera(30, w / h, 0.1, 60);
-  camera.setViewOffset(w, h, 0, -PICTURE_SHIFT, w, h);
+  camera.setViewOffset(w, h, 0, -shift, w, h);
   const update = visuals[visual]({ scene, camera });
   return { renderer, scene, camera, update };
 }
 
-export const Stage: React.FC<{ visual: VisualName; wall: string }> = ({ visual, wall }) => {
+export const Stage: React.FC<{ visual: VisualName; wall: string; shift?: number }> = ({ visual, wall, shift = PICTURE_SHIFT }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null);
@@ -72,7 +72,7 @@ export const Stage: React.FC<{ visual: VisualName; wall: string }> = ({ visual, 
     let gone = false;
     fontsReady.then(() => {
       if (gone || !ref.current) return;
-      made = createWorld(ref.current, visual, wall, width, height);
+      made = createWorld(ref.current, visual, wall, width, height, shift);
       setWorld(made);
     });
     return () => {
@@ -80,7 +80,7 @@ export const Stage: React.FC<{ visual: VisualName; wall: string }> = ({ visual, 
       made?.renderer.dispose();
       continueRender(handle);
     };
-  }, [visual, wall, width, height, handle]);
+  }, [visual, wall, width, height, shift, handle]);
 
   React.useLayoutEffect(() => {
     if (!world) return;

@@ -164,5 +164,32 @@ const remedies: Visual = ({ scene, camera }) => {
   };
 };
 
-export const visuals = { tube, tubeStop, blob, tawa: tawaScene, chai, doctor, remedies } satisfies Record<string, Visual>;
+/** Channel banner: props in a row, with a gap in the middle for the name. */
+const banner: Visual = ({ scene, camera }) => {
+  const put = (o: THREE.Object3D, x: number, z: number, s: number) => {
+    o.position.set(x, 0, z);
+    o.scale.setScalar(s);
+    scene.add(o);
+  };
+  const haldi = new THREE.Group().add(katori(), mound("#c97f04", "haldi", 0.46, 0.34));
+  haldi.children[1]!.position.y = 0.32;
+  const chaiCup = new THREE.Group(), tea = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.39, 1.0, 64), chaiMat());
+  tea.position.y = 0.6;
+  chaiCup.add(tea, chaiGlass());
+  const pan = new THREE.Group(), fire = burner(), t = tawa();
+  t.group.position.y = 1.07;
+  pan.add(fire.group, t.group);
+  fire.flicker(10);
+  const dabba = new THREE.Group().add(masalaDabba(), stethoscope());
+  put(oilBottle(), -2.85, 0, 0.8);
+  put(haldi, -2.15, 0.5, 0.74);
+  put(chaiCup, 2.1, 0.4, 0.8);
+  put(iceCubes(), 2.85, 0.2, 0.62);
+  put(dabba, -5.1, -0.6, 0.72);
+  put(pan, 5.3, -0.9, 0.68);
+  return () => look(camera, v(0, 2.7, 12.2), v(0, 0.62, 0));
+};
+
+export const visuals = {
+  banner, tube, tubeStop, blob, tawa: tawaScene, chai, doctor, remedies } satisfies Record<string, Visual>;
 export type VisualName = keyof typeof visuals;
