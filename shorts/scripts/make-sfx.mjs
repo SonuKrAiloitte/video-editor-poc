@@ -43,13 +43,24 @@ thud(at("tubeStop"), 0.75);
     return (n - hi(n)) * 0.13 * Math.min(1, t * 6, (len - t) * 6) * (0.8 + 0.2 * Math.sin(T * 5 * t));
   });
 }
-clink(at("chai") + 13 / fps);
+clink(at("chai") + 16 / fps);
 {
   const f = lowpass(900);
-  add(at("chai") + 12 / fps, 0.7, (t) => f(noise()) * Math.exp(-t * 5) * 0.3);
+  add(at("chai") + 14 / fps, 0.7, (t) => f(noise()) * Math.exp(-t * 5) * 0.3);
 }
 for (const f of [8, 30, 50, 68]) tap(at("remedies") + (f + 3) / fps);
 clink(at("remedies") + 33 / fps);
+{
+  // Skin: a low pulse while the heat is stuck, then the tap and a hiss of steam. Frames match `skin` in visuals.ts.
+  const t0 = at("skin"), end = durationInFrames / fps;
+  for (const f of [8, 36, 64]) { thud(t0 + f / fps, 0.3); thud(t0 + f / fps + 0.18, 0.18); }
+  whoosh(t0 + 100 / fps);
+  clink(t0 + 116 / fps);
+  const run = end - t0 - 118 / fps, lo = lowpass(2600), hi = lowpass(350);
+  add(t0 + 118 / fps, run, (t) => { const n = lo(noise()); return (n - hi(n)) * 0.24 * Math.min(1, t * 5, (run - t) * 5) * (0.85 + 0.15 * Math.sin(T * 7.3 * t)); });
+  const a = lowpass(9000), b = lowpass(3500);
+  add(t0 + 124 / fps, 1.6, (t) => { const n = a(noise()); return (n - b(n)) * 0.22 * Math.min(1, t * 12) * Math.exp(-t * 2.2); });
+}
 
 const peak = out.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
 const gain = Math.min(1, 0.7 / peak);

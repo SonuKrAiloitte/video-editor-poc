@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { pasteZigzag, shadowed } from "./props";
-import { blotch, canvasTexture, rng } from "./textures";
+import { pasteZigzag, puddle, shadowed, smoke, steel } from "./props";
+import { blotch, canvasTexture, puff, rng } from "./textures";
 
 // A block of skin cut like a slice of cake. Heights are not to scale: the outer layer is far thinner in life.
 const W = 3.1, D = 2.2;
@@ -144,11 +144,58 @@ export function skinBlock() {
   }
 
   // Toothpaste sealing the burn.
-  const paste = pasteZigzag();
-  paste.grow(1);
-  paste.group.position.set(0, 2.17, 0.2);
+  const paste = pasteZigzag(), smear = puddle("smear"), pasteAll = new THREE.Group();
+  smear.material = new THREE.MeshPhysicalMaterial({ color: "#eef6f2", roughness: 0.35, clearcoat: 0.5 });
+  smear.position.y = 0.05;
   paste.group.scale.set(0.94, 0.95, 1.12);
-  g.add(paste.group);
+  pasteAll.add(paste.group, smear);
+  pasteAll.position.set(0, 2.2, 0.15);
+  g.add(pasteAll);
+
+  // Heat trying to get out: glowing motes rise, meet the sealed surface, and are turned back down.
+  const spark = puff();
+  const motes = Array.from({ length: 34 }, () => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: spark, color: "#ffb040", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    g.add(m);
+    return { m, x: (r() - 0.5) * 1.5, off: r(), dir: r() > 0.5 ? 1 : -1, size: 0.07 + r() * 0.1 };
+  });
+
+  // Tap, and water running over the top and down the cut face.
+  const chrome = steel("#e6e6e4"), tap = new THREE.Group();
+  const spout = new THREE.CatmullRomCurve3([[1.5, 1.9, -0.5], [0.9, 2.0, -0.3], [0.25, 1.92, 0], [0, 1.6, 0.1], [0, 1.35, 0.1]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+  const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.2, 40), chrome);
+  nose.position.set(0, 1.32, 0.1);
+  tap.add(new THREE.Mesh(new THREE.TubeGeometry(spout, 80, 0.14, 24), chrome), nose);
+  tap.position.set(0, 1.7, 0.1);
+  g.add(shadowed(tap));
+  const ripple = canvasTexture(256, 256, (c) => {
+    c.fillStyle = "#808080";
+    c.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 150; i++) {
+      c.fillStyle = r() > 0.5 ? `rgba(255,255,255,${r() * 0.5})` : `rgba(0,0,0,${r() * 0.4})`;
+      c.fillRect(r() * 256, r() * 256, 2 + r() * 9, 30 + r() * 90);
+    }
+  }, [1, 1]);
+  ripple.colorSpace = THREE.NoColorSpace;
+  const water = new THREE.MeshPhysicalMaterial({ color: "#bfe6f7", transparent: true, opacity: 0.42, roughness: 0.06, clearcoat: 1, envMapIntensity: 2, bumpMap: ripple, bumpScale: 5, depthWrite: false, side: THREE.DoubleSide });
+  // Running film: almost no colour of its own, mostly highlights, so the tissue shows through.
+  const film = new THREE.MeshPhysicalMaterial({ color: "#3d7f96", transparent: true, opacity: 0.2, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, specularIntensity: 1, envMapIntensity: 3.5, bumpMap: ripple, bumpScale: 9, depthWrite: false });
+  const stream = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 1, 32, 20, true), water);
+  const sheet = puddle("sheet");
+  sheet.material = film;
+  sheet.position.set(0, 2.27, 0.2);
+  const fall = new THREE.PlaneGeometry(1.9, 1, 60, 40);
+  const curtain = new THREE.Mesh(fall, film);
+  curtain.position.z = D / 2 + 0.09;
+  g.add(stream, sheet, curtain);
+  const drops = Array.from({ length: 22 }, (_, i) => {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.022 + (i % 4) * 0.009, 12, 8), water);
+    g.add(d);
+    return { d, a: r() * Math.PI * 2, v: 0.5 + r() * 0.8, off: r() };
+  });
+  const steam = smoke(12, "#ffffff", "steam");
+  steam.group.position.set(0, 2.3, 0.2);
+  g.add(steam.group);
 
   // Display base, so it reads as a museum model.
   const base = new THREE.Mesh(new RoundedBoxGeometry(W + 0.5, 0.26, D + 0.5, 6, 0.06), new THREE.MeshPhysicalMaterial({ color: "#3b2216", roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.25 }));
@@ -161,8 +208,52 @@ export function skinBlock() {
 
   return {
     group: g,
-    /** 1 = heat trapped, 0 = cooled. */
+    paste: (grow: number, away: number) => {
+      paste.grow(Math.max(0.01, grow));
+      smear.scale.set(0.95 * Math.max(0.01, grow), 0.8, 0.95 * Math.max(0.01, grow));
+      smear.position.x = -0.95 * (1 - grow);
+      pasteAll.visible = grow > 0 && away < 1;
+      pasteAll.position.set(-3.4 * away, 2.2 + 1.1 * Math.sin(away * Math.PI * 0.5), 0.15);
+      pasteAll.rotation.z = 0.5 * away;
+    },
+    motes: (frame: number, strength: number) => {
+      for (const { m, x, off, dir, size } of motes) {
+        const t = (frame / 54 + off) % 1, up = Math.min(1, t / 0.55), down = Math.max(0, (t - 0.55) / 0.45);
+        m.position.set(x + dir * down * 0.45 + 0.03 * Math.sin(frame * 0.3 + off * 20), 1.25 + 0.66 * Math.sin((up * Math.PI) / 2) - 0.4 * down * down, D / 2 + 0.09);
+        m.scale.setScalar(size * (1 + 0.5 * Math.sin(t * Math.PI)));
+        m.material.opacity = strength * Math.sin(t * Math.PI);
+      }
+    },
+    /** flow 0..1 turns the tap on; tapIn 0..1 lowers it into the picture. */
+    water: (frame: number, tapIn: number, flow: number) => {
+      tap.visible = tapIn > 0;
+      tap.position.y = 1.7 + (1 - tapIn) * 2.8;
+      const fallLen = Math.min(1, flow * 4), spread = Math.min(1, Math.max(0, flow * 1.6 - 0.35)), over = Math.min(1, Math.max(0, flow * 1.8 - 0.8));
+      ripple.offset.y = frame * 0.09;
+      stream.visible = flow > 0;
+      stream.scale.set(1 + 0.05 * Math.sin(frame * 1.3), 0.72 * fallLen + 0.001, 1 + 0.05 * Math.cos(frame * 1.1));
+      stream.position.set(0, 2.95 - 0.36 * fallLen, 0.2);
+      sheet.visible = spread > 0;
+      sheet.scale.set(1.2 * spread + 0.001, 1, 1.18 * spread + 0.001);
+      curtain.visible = over > 0;
+      const p = fall.attributes.position as THREE.BufferAttribute, len = 2.2 * over;
+      for (let i = 0; i < p.count; i++) {
+        const u = (i % 61) / 60, v = Math.floor(i / 61) / 40, x = (u - 0.5) * (1.9 - 0.35 * v);
+        const edge = 0.62 + 0.38 * Math.sin(u * 23 + 2) * Math.sin(u * 7 + 0.6);
+        p.setXYZ(i, x, 2.27 - v * len * edge, 0.045 * Math.sin(u * 34 + Math.sin(v * 6 - frame * 0.35) * 0.9) - 0.05 * (1 - Math.min(1, v * 8)));
+      }
+      p.needsUpdate = true;
+      fall.computeVertexNormals();
+      for (const { d, a, v, off } of drops) {
+        const t = (frame / 17 + off) % 1;
+        d.visible = spread > 0.1;
+        d.position.set(Math.cos(a) * v * t * 0.8, 2.3 + 1.1 * t - 1.35 * t * t, 0.2 + Math.sin(a) * v * t * 0.8);
+      }
+    },
+    steam: (frame: number, strength: number) => steam.drift(frame, strength),
+    /** 1 = hot, 0 = cooled. */
     heat: (h: number) => {
+      dermis.color.setRGB(0.72 + 0.28 * h, 0.86 + 0.14 * h, 1);
       dermis.emissiveIntensity = h;
       dermisRight.emissiveIntensity = 0.5 * h;
       cut.emissiveIntensity = 0.25 * h;

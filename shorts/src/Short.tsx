@@ -7,20 +7,33 @@ import type { VisualName } from "./three/visuals";
 type Scene = (typeof data.scenes)[number];
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-/** Two-line English title; the voice is Hindi. The small line lands first, the big one follows. */
-export const Title: React.FC<{ title: Scene["titles"][number]; still: boolean }> = ({ title, still }) => {
+/** Two-line English title over the Hindi voice. Words land one at a time, at speaking pace. */
+const Title: React.FC<{ title: Scene["titles"][number]; still: boolean }> = ({ title, still }) => {
   const frame = useCurrentFrame() - title.at;
   const { fps } = useVideoConfig();
-  const line = (delay: number) => {
-    const p = spring({ frame: frame - delay, fps, config: { damping: 17, stiffness: 210 } });
-    return { opacity: interpolate(p, [0, 0.5], [0, 1], clamp), transform: `translateY(${(1 - p) * 40}px)` };
-  };
+  const small = title.small.split(" ");
+  const words = (list: string[], first: number) =>
+    list.map((w, i) => {
+      const p = first < 0 ? 1 : spring({ frame: frame - (first + i) * 4, fps, config: { damping: 17, stiffness: 240 } });
+      return <span key={i} style={{ display: "inline-block", marginRight: "0.24em", opacity: interpolate(p, [0, 0.4], [0, 1], clamp), transform: `translateY(${(1 - p) * 34}px) scale(${0.9 + 0.1 * p})` }}>{w}</span>;
+    });
   const big = Math.min(230, 1900 / title.big.length); // keeps long lines clear of the right edge
   return (
     <div style={{ position: "absolute", left: 76, top: 230, fontFamily: '"Barlow Condensed"', fontWeight: 800, textTransform: "uppercase", textShadow: "0 4px 26px rgba(0,0,0,.45)", whiteSpace: "nowrap" }}>
-      <div style={{ fontSize: 92, lineHeight: 1, color: "#fff6e6", ...(still ? {} : line(0)) }}>{title.small}</div>
-      <div style={{ fontSize: big, lineHeight: 0.98, color: title.color, ...line(3) }}>{title.big}</div>
+      <div style={{ fontSize: 92, lineHeight: 1, color: "#fff6e6" }}>{words(small, still ? -1 : 0)}</div>
+      <div style={{ fontSize: big, lineHeight: 0.98, color: title.color }}>{words(title.big.split(" "), still ? 0 : small.length)}</div>
     </div>
+  );
+};
+
+/** Tilt-shift: soft above and below the model, which is what makes it read as a miniature. */
+const TiltShift = () => {
+  const blur = (dir: string, solid: number): React.CSSProperties => ({ backdropFilter: "blur(9px)", maskImage: `linear-gradient(${dir}, #000 ${solid}%, transparent ${solid + 14}%)` });
+  return (
+    <>
+      <AbsoluteFill style={blur("to bottom", 18)} />
+      <AbsoluteFill style={blur("to top", 14)} />
+    </>
   );
 };
 
@@ -46,10 +59,11 @@ const SceneView: React.FC<{ scene: Scene }> = ({ scene }) => {
     <AbsoluteFill>
       <AbsoluteFill style={{ transform: `translate(${(random(`x${frame}`) - 0.5) * hit}px, ${(random(`y${frame}`) - 0.5) * hit}px) scale(${1 + hit / 500})` }}>
         <Stage visual={scene.visual as VisualName} wall={scene.wall} />
+        <TiltShift />
       </AbsoluteFill>
       <AbsoluteFill style={{ background: "linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,0) 34%, rgba(0,0,0,0) 80%, rgba(0,0,0,.35))" }} />
       {scene.visual === "tubeStop" && <Strokes start={6} width={34} paths={["M260 690 C450 860 640 1030 830 1230", "M840 680 C660 850 450 1040 250 1240"]} />}
-      {scene.visual === "blob" && <Strokes start={16} width={18} each={16} paths={["M880 850 C680 730 190 760 120 980 C70 1190 420 1270 680 1240 C1010 1200 1030 900 760 800"]} />}
+      {scene.visual === "skin" && <div style={{ position: "absolute", left: 80, top: 1530, fontFamily: '"Barlow Condensed"', fontWeight: 800, fontSize: 36, color: "rgba(255,246,230,.7)" }}>Model, not to scale</div>}
       {title && <Title key={title.at} title={title} still={scene.titles[titleIndex - 1]?.small === title.small} />}
     </AbsoluteFill>
   );

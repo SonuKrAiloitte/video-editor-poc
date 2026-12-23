@@ -16,12 +16,13 @@ If Chrome Headless Shell is already installed, set `CHROME_PATH` to use it; othe
 | `src/Short.tsx` | Titles, marker strokes, film grain |
 | `src/three/visuals.ts` | What moves in each scene, and the camera |
 | `src/three/props.ts`, `textures.ts` | The 3D props and their painted textures |
-| `src/three/skin.ts` | Skin cutaway diorama; preview it as the `SkinTest` composition |
+| `src/three/set.ts` | The cut-open mini kitchen most scenes sit in |
+| `src/three/skin.ts` | Skin cutaway: paste, trapped heat, tap and water |
 | `scripts/make-sfx.mjs` | Synthesised sound effects, timed from `scenes.json` |
 | `brand/` | Channel logo (`node scripts/make-brand.mjs`) and banner (`npm run banner`) |
 
 ## Status
 
-- 15-second sample of the "toothpaste on burns" script. No voiceover yet, so scene lengths are estimates.
+- 23-second sample, in a diorama style, of the "toothpaste on burns" script. No voiceover yet, so scene lengths are estimates.
 - Remotion has its own licence: larger companies need a paid one. Check it before commercial use.
 - Fonts: Barlow Condensed (titles) and Baloo 2 (Hindi labels on props), both SIL Open Font Licence.

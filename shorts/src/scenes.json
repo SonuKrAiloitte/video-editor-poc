@@ -1,7 +1,7 @@
 {
   "title": "Jalne par toothpaste lagana sahi hai?",
   "fps": 30,
-  "durationInFrames": 450,
+  "durationInFrames": 699,
   "scenes": [
     {
       "from": 0,
@@ -25,17 +25,17 @@
     },
     {
       "from": 108,
-      "to": 165,
-      "visual": "blob",
-      "wall": "#1f5a5c",
+      "to": 171,
+      "visual": "mistake",
+      "wall": "#1b3f8f",
       "say": "यहीं सबसे बड़ी गलती होती है।",
       "titles": [
         { "at": 0, "small": "This is the", "big": "Biggest mistake", "color": "#ff7a55" }
       ]
     },
     {
-      "from": 165,
-      "to": 225,
+      "from": 171,
+      "to": 231,
       "visual": "tawa",
       "wall": "#b0532c",
       "say": "रोटी सेंकते हुए तवा छू गया,",
@@ -44,8 +44,8 @@
       ]
     },
     {
-      "from": 225,
-      "to": 273,
+      "from": 231,
+      "to": 285,
       "visual": "chai",
       "wall": "#27506e",
       "say": "या चाय गिर गई।",
@@ -54,8 +54,8 @@
       ]
     },
     {
-      "from": 273,
-      "to": 324,
+      "from": 285,
+      "to": 339,
       "visual": "doctor",
       "wall": "#1f5a5c",
       "say": "घर में हर कोई डॉक्टर बन जाता है।",
@@ -64,8 +64,8 @@
       ]
     },
     {
-      "from": 324,
-      "to": 450,
+      "from": 339,
+      "to": 462,
       "visual": "remedies",
       "wall": "#b0532c",
       "say": "कोई बोलेगा टूथपेस्ट, कोई हल्दी, कोई तेल, कोई बर्फ।",
@@ -75,6 +75,18 @@
         { "at": 46, "small": "Someone says", "big": "Oil", "color": "#ffe07a" },
         { "at": 64, "small": "Someone says", "big": "Ice", "color": "#a9e4ff" },
         { "at": 88, "small": "But what", "big": "Actually works?", "color": "#ffd23f" }
+      ]
+    },
+    {
+      "from": 462,
+      "to": 699,
+      "visual": "skin",
+      "wall": "#1b3f8f",
+      "say": "ऊपर से पेस्ट लगाया, तो गर्मी निकलेगी कैसे? बस नल खोलिए, और पूरे बीस मिनट पानी बहने दीजिए।",
+      "titles": [
+        { "at": 4, "small": "The heat is", "big": "Trapped inside", "color": "#ff8a4a" },
+        { "at": 114, "small": "Running water", "big": "Lets it out", "color": "#8fe0ff" },
+        { "at": 166, "small": "Keep it on for", "big": "20 minutes", "color": "#ffd23f" }
       ]
     }
   ]
