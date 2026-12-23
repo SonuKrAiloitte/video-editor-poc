@@ -17,6 +17,7 @@ If Chrome Headless Shell is already installed, set `CHROME_PATH` to use it; othe
 | `src/three/visuals.ts` | What moves in each scene, and the camera |
 | `src/three/props.ts`, `textures.ts` | The 3D props and their painted textures |
 | `scripts/make-sfx.mjs` | Synthesised sound effects, timed from `scenes.json` |
+| `scripts/make-brand.mjs`, `brand/` | Channel logo and banner |
 
 ## Status
 
