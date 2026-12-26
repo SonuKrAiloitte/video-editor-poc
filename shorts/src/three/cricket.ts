@@ -267,11 +267,11 @@ export function trousers() {
     g.add(shoe, sole);
   }
   const band = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.17, 90, 1, true), new THREE.MeshStandardMaterial({ color: "#1f4f9c", roughness: 0.8, side: THREE.DoubleSide }));
-  band.scale.set(0.735, 1, 0.49);
+  band.scale.set(0.76, 1, 0.52);
   band.position.y = top;
   const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 90), new THREE.MeshStandardMaterial({ color: "#163a73", roughness: 0.9 }));
   cap.rotation.x = -Math.PI / 2;
-  cap.scale.set(0.725, 0.48, 1);
+  cap.scale.set(0.75, 0.51, 1);
   cap.position.y = top + 0.03;
   g.add(band, cap);
   return shadowed(g);

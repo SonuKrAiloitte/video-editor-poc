@@ -21,7 +21,7 @@
       { "at": 164, "small": "So the ball gets", "big": "Pushed", "color": "#ff7a55" }
     ] },
     { "from": 560, "to": 750, "visual": "swingOut", "wall": "#1b2f6b", "say": "बल्लेबाज़ सीधी गेंद समझकर खेलता है, और गेंद मुड़कर सीधा स्टंप पर। इसी को कहते हैं स्विंग।", "titles": [
-      { "at": 3, "small": "The batter sees", "big": "This line", "color": "#ffffff" },
+      { "at": 3, "small": "The batter sees", "big": "This line", "color": "#5fcbff" },
       { "at": 58, "small": "The ball takes", "big": "This one", "color": "#ff7a55" },
       { "at": 116, "small": "That is", "big": "Swing", "color": "#ffd23f" }
     ] }

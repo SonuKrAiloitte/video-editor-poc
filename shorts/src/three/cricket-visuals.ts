@@ -27,7 +27,7 @@ const delivery = () => {
 
 const match = (swingAt: number, flight: number, explain: boolean): Visual => ({ scene, camera }) => {
   const s = stadium(), near = stumps(), far = stumps(), ball = cricketBall(), d = delivery();
-  const real = trail(d.swung, "#ff5a36", 0.03), ghost = trail(d.straight, "#ffffff", 0.02, 0.6);
+  const real = trail(d.swung, "#ff5a36", 0.03), ghost = trail(d.straight, explain ? "#1fb6ff" : "#ffffff", explain ? 0.032 : 0.02, explain ? 0.95 : 0.6);
   near.group.position.set(0.02, 0.01, 1.58);
   far.group.position.set(0, 0.01, -1.42);
   ball.scale.setScalar(0.095);
