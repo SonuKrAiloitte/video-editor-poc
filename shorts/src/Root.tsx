@@ -1,7 +1,11 @@
 import { AbsoluteFill, Composition, Still } from "remotion";
-import data from "./scenes.json";
-import { Short } from "./Short";
+import { Short, type Video } from "./Short";
 import { Stage } from "./three/Stage";
+import burn from "./videos/burn.json";
+import swing from "./videos/swing.json";
+
+/** Composition id = file name in src/videos = name of the sound file. */
+const videos: Record<string, Video> = { burn, swing };
 
 /** 2048x1152 channel art. Phones show only the middle 1235x338, so the name and four props sit inside it. */
 const Banner = () => (
@@ -17,6 +21,8 @@ const Banner = () => (
 export const Root = () => (
   <>
   <Still id="Banner" component={Banner} width={2048} height={1152} />
-  <Composition id="Short" component={Short} width={1080} height={1920} fps={data.fps} durationInFrames={data.durationInFrames} />
+  {Object.entries(videos).map(([id, video]) => (
+    <Composition key={id} id={id} component={Short} width={1080} height={1920} fps={video.fps} durationInFrames={video.durationInFrames} defaultProps={{ id, video }} />
+  ))}
   </>
 );

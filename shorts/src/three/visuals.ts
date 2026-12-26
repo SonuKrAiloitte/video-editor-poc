@@ -2,14 +2,15 @@ import * as THREE from "three";
 import { Easing, interpolate, spring } from "remotion";
 import { burner, chaiGlass, chaiMat, iceCubes, katori, masalaDabba, mound, oilBottle, pasteRope, puddle, smoke, stethoscope, tawa, toothpasteTube } from "./props";
 
+import { cricketVisuals } from "./cricket-visuals";
 import { kitchen } from "./set";
 import { skinBlock } from "./skin";
 
-interface Ctx {
+export interface Ctx {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
 }
-type Visual = (c: Ctx) => (frame: number) => void;
+export type Visual = (c: Ctx) => (frame: number) => void;
 
 const fps = 30;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -239,5 +240,6 @@ const banner: Visual = ({ scene, camera }) => {
 };
 
 export const visuals = {
+  ...cricketVisuals,
   banner, skin, tube, tubeStop, mistake, tawa: tawaScene, chai, doctor, remedies } satisfies Record<string, Visual>;
 export type VisualName = keyof typeof visuals;

@@ -1,10 +1,23 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import data from "./scenes.json";
 import { PICTURE_SHIFT, Stage } from "./three/Stage";
 import type { VisualName } from "./three/visuals";
 
-type Scene = (typeof data.scenes)[number];
+interface Scene {
+  from: number;
+  to: number;
+  visual: string;
+  wall: string;
+  /** Hindi voiceover line, for reference while editing. */
+  say: string;
+  titles: { at: number; small: string; big: string; color: string }[];
+}
+export interface Video {
+  title: string;
+  fps: number;
+  durationInFrames: number;
+  scenes: Scene[];
+}
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /** Two-line English title over the Hindi voice. Words land one at a time, at speaking pace. */
@@ -83,12 +96,12 @@ const Finish = () => {
   );
 };
 
-export const Short: React.FC = () => (
+export const Short: React.FC<{ video: Video; id: string }> = ({ video, id }) => (
   <AbsoluteFill style={{ backgroundColor: "#111" }}>
-    {data.scenes.map((s) => (
+    {video.scenes.map((s) => (
       <Sequence key={s.from} from={s.from} durationInFrames={s.to - s.from}><SceneView scene={s} /></Sequence>
     ))}
     <Finish />
-    <Audio src={staticFile("sfx.wav")} />
+    <Audio src={staticFile(`${id}.wav`)} />
   </AbsoluteFill>
 );

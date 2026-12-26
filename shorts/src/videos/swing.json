@@ -1,0 +1,29 @@
+{
+  "title": "Ball hawa mein mudti kyun hai?",
+  "fps": 30,
+  "durationInFrames": 750,
+  "scenes": [
+    { "from": 0, "to": 100, "visual": "swingIn", "wall": "#1b2f6b", "say": "बॉलर ने सीधी गेंद फेंकी, और वो हवा में ही मुड़ गई। But why?", "titles": [
+      { "at": 2, "small": "The ball was", "big": "Going straight", "color": "#ffffff" },
+      { "at": 52, "small": "It bent mid-air", "big": "But why?", "color": "#ffd23f" }
+    ] },
+    { "from": 100, "to": 226, "visual": "ballSides", "wall": "#1f5a4a", "say": "गेंद को ध्यान से देखो। बीच में ये सिलाई, यानी सीम। एक तरफ चमकती हुई, दूसरी तरफ घिसी हुई।", "titles": [
+      { "at": 3, "small": "This stitching is", "big": "The seam", "color": "#ffffff" },
+      { "at": 44, "small": "One side is", "big": "Shiny", "color": "#7fd4ff" },
+      { "at": 84, "small": "The other is", "big": "Rough", "color": "#ffb23f" }
+    ] },
+    { "from": 226, "to": 292, "visual": "rub", "wall": "#8a3b22", "say": "इसीलिए बॉलर गेंद को पैंट पर रगड़ते रहते हैं।", "titles": [
+      { "at": 3, "small": "That is why bowlers", "big": "Rub the ball", "color": "#ffd23f" }
+    ] },
+    { "from": 292, "to": 560, "visual": "air", "wall": "#1d3a52", "say": "अब हवा को देखो। चमकती तरफ से हवा जल्दी छूट जाती है। सीम वाली तरफ हवा देर तक चिपकी रहती है। हवा एक तरफ फिंकती है, तो गेंद दूसरी तरफ धकेली जाती है।", "titles": [
+      { "at": 4, "small": "On the shiny side", "big": "Air lets go early", "color": "#7fd4ff" },
+      { "at": 82, "small": "On the seam side", "big": "Air holds on", "color": "#ffb23f" },
+      { "at": 164, "small": "So the ball gets", "big": "Pushed", "color": "#ff7a55" }
+    ] },
+    { "from": 560, "to": 750, "visual": "swingOut", "wall": "#1b2f6b", "say": "बल्लेबाज़ सीधी गेंद समझकर खेलता है, और गेंद मुड़कर सीधा स्टंप पर। इसी को कहते हैं स्विंग।", "titles": [
+      { "at": 3, "small": "The batter sees", "big": "This line", "color": "#ffffff" },
+      { "at": 58, "small": "The ball takes", "big": "This one", "color": "#ff7a55" },
+      { "at": 116, "small": "That is", "big": "Swing", "color": "#ffd23f" }
+    ] }
+  ]
+}
